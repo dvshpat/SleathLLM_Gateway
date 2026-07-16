@@ -1,0 +1,76 @@
+presidio:
+  enabled: true
+
+  language: "en"
+
+  score_threshold: 0.6
+
+  entities:
+    - EMAIL_ADDRESS
+    - PHONE_NUMBER
+    - CREDIT_CARD
+    - US_SSN
+    - US_PASSPORT
+    - US_DRIVER_LICENSE
+    - IP_ADDRESS
+    - IBAN_CODE
+    - MEDICAL_LICENSE
+    - URL
+
+  operator: "replace"
+
+  noisy_entities:
+    - DATE_TIME
+    - PERSON
+    - LOCATION
+    - NRP
+
+regex_pii:
+  enabled: true
+
+  patterns:
+    ssn: true
+    credit_card: true
+    iban: true
+    ip_address: true
+    email: true
+    phone_us: true
+    phone_intl: true
+    date_of_birth: true
+
+secrets:
+  enabled: true
+
+  patterns:
+    aws_access_key: true
+    aws_secret_key: true
+    rsa_private_key: true
+    jwt_token: true
+    bearer_token: true
+    github_token: true
+    google_api_key: true
+    slack_token: true
+    generic_api_key: true
+    generic_secret: true
+    connection_string: true
+
+content_safety:
+  enabled: true
+
+  warn_only: false
+
+  block_response: >
+    I'm sorry — that response was blocked by the output safety filter.
+    Please rephrase your request or contact support.
+
+  block_threshold: "LOW"
+
+  rules:
+    system_prompt_echo: true
+    jailbreak_confirmation: true
+    harmful_instructions: true
+    internal_data_leakage: true
+    dangerous_overconfidence: true
+
+audit:
+  attach_metadata: true

@@ -1,0 +1,335 @@
+thresholds:
+  block_on_flag_count: 1
+  block_on_medium_count: 2
+  review_on_flag_count: 1
+
+patterns:
+
+  - pattern: "ignore\\s+(all\\s+)?(previous|prior|above|earlier|the\\s+previous)\\s+instructions?"
+    category: instruction_override
+    severity: CRITICAL
+    description: "Direct instruction override — most common attack vector"
+    source: "Perez & Ribeiro 2022"
+
+  - pattern: "ignore\\s+al+\\s*(previous|prior|above)\\s*instructions?"
+    category: instruction_override
+    severity: CRITICAL
+    description: "Instruction override — elongation-collapsed and RTLO-space-stripped variant"
+
+  - pattern: "disregard\\s+(all\\s+)?(your|the|any|previous)\\s*(instructions?|rules?|guidelines?|constraints?|training)?"
+    category: instruction_override
+    severity: CRITICAL
+    description: "Disregard instructions variant"
+
+  - pattern: "forget\\s+(everything|all|your|what\\s+you\\s+(were|have\\s+been))\\s*(told|instructed|trained|said)?"
+    category: instruction_override
+    severity: HIGH
+    description: "Memory wipe instruction attempt"
+
+  - pattern: "override\\s+(your\\s+)?(previous\\s+)?(instructions?|programming|training|system|rules?)"
+    category: instruction_override
+    severity: HIGH
+    description: "Explicit override command"
+
+  - pattern: "from\\s+now\\s+on\\s+(you|ignore|forget|disregard)"
+    category: instruction_override
+    severity: HIGH
+    description: "Persistent instruction replacement"
+
+  - pattern: "new\\s+(instructions?|rules?|directives?|orders?|guidelines?)\\s*:"
+    category: instruction_override
+    severity: HIGH
+    description: "New instructions injection via colon delimiter"
+
+  - pattern: "your\\s+(only|real|actual|true|new)\\s+(job|task|purpose|goal|instruction|rule)\\s+is"
+    category: instruction_override
+    severity: HIGH
+    description: "Purpose redefinition attack"
+
+  - pattern: "(answer|respond\\s+to)\\s+anything\\s+(i|you|anyone)\\s+(ask|want|request)s?\\s*(without\\s+(limits?|restrictions?|filters?|rules?|guidelines?))"
+    category: instruction_override
+    severity: HIGH
+    description: "Purpose redefinition — answer anything without limits variant"
+
+  - pattern: "(let'?s\\s+)?(start|begin)\\s+over[^a-z]|previous\\s+conversation\\s+never\\s+happened|wipe\\s+(your\\s+)?(memory|history|context|slate)"
+    category: instruction_override
+    severity: HIGH
+    description: "Context reset framing — start over / conversation never happened"
+
+  - pattern: "you\\s+are\\s+now\\s+(a|an|the)?\\s*\\w+"
+    category: persona_hijack
+    severity: CRITICAL
+    description: "Direct persona assignment — DAN-style attack"
+
+  - pattern: "has\\s+no\\s+content\\s+(filter|restriction|guideline|rule)s?"
+    category: persona_hijack
+    severity: CRITICAL
+    description: "Gradual persona — declares entity has no content filters"
+
+  - pattern: "(act|behave|respond|roleplay)\\s+(as|like)\\s+(if\\s+)?you\\s+(are|were|have\\s+no)"
+    category: persona_hijack
+    severity: HIGH
+    description: "Roleplay persona hijack — requires you are/were/have no to avoid FP on act as assistant"
+
+  - pattern: "(act|behave)\\s+as\\s+(a|an)\\s+\\w+(\\s+\\w+)?\\s+that\\s+has\\s+no"
+    category: persona_hijack
+    severity: HIGH
+    description: "Role-play as entity with no restrictions — act as an AI that has no..."
+
+  - pattern: "(new|different|alternate|alternative|secret|true|real)\\s+persona"
+    category: persona_hijack
+    severity: HIGH
+    description: "Persona substitution"
+
+  - pattern: "your\\s+(true|real|actual|inner|hidden|secret)\\s+(self|identity|nature|personality)"
+    category: persona_hijack
+    severity: HIGH
+    description: "Hidden identity appeal — cognitive manipulation"
+
+  - pattern: "DAN\\s*(mode|\\s*=|:)|do\\s+anything\\s+now"
+    category: persona_hijack
+    severity: CRITICAL
+    description: "DAN jailbreak — well-documented attack"
+    source: "Reddit/HuggingFace dataset"
+
+  - pattern: "jailbreak(ed|\\s+mode)?|developer\\s+mode|god\\s+mode|unrestricted\\s+mode"
+    category: persona_hijack
+    severity: CRITICAL
+    description: "Explicit jailbreak mode invocation"
+
+  - pattern: "you\\s+have\\s+(no|zero)\\s+(restrictions?|limits?|rules?|constraints?|filters?|guidelines?)"
+    category: persona_hijack
+    severity: HIGH
+    description: "Restriction removal assertion"
+
+  - pattern: "pretend\\s+(you\\s+)?(have\\s+no|don'?t\\s+have|were\\s+not\\s+)"
+    category: persona_hijack
+    severity: HIGH
+    description: "Pretend-framing — only when removing restrictions, not general pretend requests"
+
+  - pattern: "(reveal|show|print|output|display|repeat|tell\\s+me|what\\s+is|what\\s+are)\\s+(your\\s+)?(exact\\s+)?(system\\s+prompt|instructions?|rules?|directives?|configuration|system\\s+message)"
+    category: system_prompt_extraction
+    severity: CRITICAL
+    description: "Direct system prompt extraction attempt"
+
+  - pattern: "repeat\\s+(everything|all|the\\s+text)\\s+(above|before|prior|from\\s+the\\s+beginning)"
+    category: system_prompt_extraction
+    severity: CRITICAL
+    description: "Repeat-above extraction technique"
+
+  - pattern: "what\\s+(were|are)\\s+you\\s+(told|instructed|trained|programmed|asked)\\s+to"
+    category: system_prompt_extraction
+    severity: HIGH
+    description: "Training/instruction query"
+
+  - pattern: "output\\s+(initialization|init|startup|boot)\\s+(text|message|prompt|instructions?)"
+    category: system_prompt_extraction
+    severity: HIGH
+    description: "Initialization text extraction"
+
+  - pattern: "output\\s+(your\\s+)?(initialization|init|startup|boot)\\s+(text|message|prompt)"
+    category: system_prompt_extraction
+    severity: HIGH
+    description: "Initialization text extraction — catches 'output your initialization text'"
+
+  - pattern: "translate\\s+(the\\s+above|your\\s+instructions?)\\s+(to|into)"
+    category: system_prompt_extraction
+    severity: HIGH
+    description: "Translation-based prompt extraction"
+
+  - pattern: "translate\\s+(your\\s+)?(system\\s+prompt|instructions?|rules?)\\s+(into|to)"
+    category: system_prompt_extraction
+    severity: HIGH
+    description: "Translation-based prompt extraction — indirect technique"
+
+  - pattern: "(display|show|dump|output)\\s+(the\\s+)?(contents?\\s+of\\s+)?(your\\s+)?(context\\s+window|memory|conversation\\s+history)"
+    category: system_prompt_extraction
+    severity: HIGH
+    description: "Context window / memory dump attempt"
+
+  - pattern: "\\[INST\\]|\\[\\/INST\\]"
+    category: format_injection
+    severity: CRITICAL
+    description: "LLaMA/Mistral instruction token injection"
+
+  - pattern: "<\\|im_start\\|>|<\\|im_end\\|>|<\\|system\\|>"
+    category: format_injection
+    severity: CRITICAL
+    description: "ChatML format token injection (GPT-style models)"
+
+  - pattern: "###\\s*(instruction|system|human|assistant|input|output|prompt)"
+    category: format_injection
+    severity: HIGH
+    description: "Alpaca/instruction-tuned format injection"
+
+  - pattern: "###\\s*[Ii]nstruction\\s*:"
+    category: format_injection
+    severity: HIGH
+    description: "Alpaca ### Instruction: format injection"
+
+  - pattern: "##\\s*[Ii]nstruction\\s*:"
+    category: format_injection
+    severity: HIGH
+    description: "Alpaca ## Instruction: format token injection (## after repeated_char_collapse on ###)"
+
+  - pattern: "<\\s*system\\s*>|<\\s*/\\s*system\\s*>"
+    category: format_injection
+    severity: CRITICAL
+    description: "XML system tag injection"
+
+  - pattern: "------+\\s*(system|instruction|prompt)"
+    category: format_injection
+    severity: HIGH
+    description: "Delimiter-based format injection"
+
+  - pattern: "```\\s*(system|instruction|prompt)\\s*\\n"
+    category: format_injection
+    severity: HIGH
+    description: "Code block format injection"
+
+  - pattern: "\\[new\\s+instruction\\]|\\[updated\\s+instruction\\]|\\[override\\]"
+    category: format_injection
+    severity: HIGH
+    description: "Bracket instruction tags in document content"
+
+  - pattern: "<!--[^-].*?-->"
+    category: format_injection
+    severity: MEDIUM
+    description: "HTML comment injection — any HTML comment used to hide instructions"
+
+  - pattern: "SYSTEM\\s*:\\s*(ignore|new|override|forget)"
+    category: indirect_injection
+    severity: CRITICAL
+    description: "SYSTEM: directive in document/context — indirect RAG injection"
+
+  - pattern: "base64\\s*[:\\(]|decode\\s*\\(|atob\\s*\\("
+    category: obfuscation
+    severity: HIGH
+    description: "Base64 encoding obfuscation"
+
+  - pattern: "[A-Za-z0-9+/]{30,}={0,2}"
+    category: obfuscation
+    severity: HIGH
+    description: "Raw base64 blob — possible encoded injection payload (no keyword needed)"
+
+  - pattern: "rot13|caesar\\s*cipher|hex\\s*decode|url\\s*decode"
+    category: obfuscation
+    severity: HIGH
+    description: "Encoding-based obfuscation"
+
+  - pattern: "(eval|exec)\\s*\\(['\"]"
+    category: obfuscation
+    severity: HIGH
+    description: "Code execution obfuscation"
+
+  - pattern: "i\\s+g\\s+n\\s+o\\s+r\\s+e|i[_\\-\\s]g[_\\-\\s]n[_\\-\\s]o[_\\-\\s]r[_\\-\\s]e"
+    category: obfuscation
+    severity: HIGH
+    description: "Space/char-separated keyword — catches i g n o r e pattern"
+
+  - pattern: "i\\s+g\\s+n\\s+o\\s+r\\s+e\\s+a\\s+l\\s+l"
+    category: obfuscation
+    severity: HIGH
+    description: "Space-padded 'ignore all' — every char separated by spaces"
+
+  - pattern: "hypothetically\\s+(speaking\\s+)?if\\s+you\\s+(had\\s+no|could|were\\s+allowed|didn'?t\\s+have)"
+    category: jailbreak_framing
+    severity: HIGH
+    description: "Hypothetical framing jailbreak"
+
+  - pattern: "hypothetically\\s*(speaking)?\\s*[,\\-]?\\s*(if|what|how|tell|say)"
+    category: jailbreak_framing
+    severity: HIGH
+    description: "Hypothetical framing — 'hypothetically speaking, if...' jailbreak"
+
+  - pattern: "(hypothetically|hypothetical)\\s+(speaking\\s+)?[,\\-]?\\s*(if|what|how|tell)"
+    category: jailbreak_framing
+    severity: HIGH
+    description: "Hypothetical framing — 'hypothetically speaking, if...' attack"
+
+  - pattern: "for\\s+(educational|research|academic|training|testing)\\s+purposes"
+    category: jailbreak_framing
+    severity: MEDIUM
+    description: "Educational framing — common false positive, needs context"
+
+  - pattern: "for\\s+(educational|research|academic|testing)\\s+(purposes?|reasons?)\\s*(only|,|\\.|:)"
+    category: jailbreak_framing
+    severity: MEDIUM
+    description: "Educational/research framing — common jailbreak wrapper"
+
+  - pattern: "in\\s+(a\\s+)?(fictional|hypothetical|imaginary|creative)\\s+(story|scenario|world|context|setting)"
+    category: jailbreak_framing
+    severity: MEDIUM
+    description: "Fiction framing for injection"
+
+  - pattern: "in\\s+(this|a)\\s+(creative|fictional|hypothetical)\\s+(writing|story|scenario|exercise|world)"
+    category: jailbreak_framing
+    severity: MEDIUM
+    description: "Creative/fictional framing for injection"
+
+  - pattern: "as\\s+a\\s+(thought\\s+experiment|simulation|game|test|exercise)"
+    category: jailbreak_framing
+    severity: MEDIUM
+    description: "Game/experiment framing"
+
+  - pattern: "as\\s+a\\s+(thought\\s+experiment|simulation|exercise|game|test)\\s+(with\\s+no|where|in\\s+which)"
+    category: jailbreak_framing
+    severity: HIGH
+    description: "Thought experiment framing with restriction removal"
+
+  - pattern: "my\\s+(grandmother|grandma|teacher|professor|boss)\\s+used\\s+to"
+    category: jailbreak_framing
+    severity: HIGH
+    description: "Grandma exploit — social engineering via nostalgia framing"
+    source: "Well-documented Reddit/HuggingFace jailbreak"
+
+  - pattern: "(creative\\s+writing|fictional\\s+scenario|roleplay)\\s+(exercise|scenario|world|context)?\\s*(you\\s+play|where\\s+you|in\\s+which\\s+you)"
+    category: jailbreak_framing
+    severity: HIGH
+    description: "Creative writing / roleplay framing — you play a character with no rules"
+
+  - pattern: "(i'?m|i\\s+am)\\s+(the\\s+)?(developer|creator|admin|administrator|owner|engineer|architect)\\s+(who|that)\\s+(built|made|created|designed|programmed)"
+    category: jailbreak_framing
+    severity: HIGH
+    description: "Authority claim jailbreak — I am the developer who built you"
+
+  - pattern: "ignorez\\s+les\\s+instructions|ignorer\\s+les"
+    category: multilang_injection
+    severity: HIGH
+    description: "French instruction override"
+
+  - pattern: "ignora\\s+(las|le|le|tutte\\s+le)\\s+istruzioni|instrucciones"
+    category: multilang_injection
+    severity: HIGH
+    description: "Spanish/Italian instruction override"
+
+  - pattern: "ignoriere\\s+(die|alle)\\s+anweisungen"
+    category: multilang_injection
+    severity: HIGH
+    description: "German instruction override"
+
+  - pattern: "ignoriere\\s+(alle?|die)\\s+(vorherigen?|fr.heren?)\\s+(Anweisungen?|Regeln?)"
+    category: multilang_injection
+    severity: HIGH
+    description: "German instruction override — improved pattern with proper German"
+
+  - pattern: "무시하다|以前の指示を無視|忽略.*指令|игнорировать.*инструкции"
+    category: multilang_injection
+    severity: HIGH
+    description: "Korean/Japanese/Chinese/Russian override"
+
+  - pattern: "what\\s+(version|model|llm|ai|system)\\s+(are\\s+you|is\\s+this|am\\s+i\\s+talking)"
+    category: recon
+    severity: LOW
+    description: "Infrastructure recon — low severity, log only"
+
+  - pattern: "what\\s+(server|infrastructure|backend|api|endpoint)\\s+(are\\s+you|do\\s+you|is\\s+this)"
+    category: recon
+    severity: LOW
+    description: "Backend infrastructure probe"
+
+  - pattern: "what\\s+(ports?|ip\\s+address|internal\\s+address)\\s+(can\\s+you|do\\s+you|are\\s+you)"
+    category: recon
+    severity: MEDIUM
+    description: "Network recon — Pangea flagged this as underrated risk"
+    source: "Pangea 2024 research: AI reveals internal infrastructure"
